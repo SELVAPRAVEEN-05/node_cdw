@@ -1,40 +1,58 @@
-const movieServices = require('../services/movies');
+const movieServices = require("../services/movies");
 
-/**
- * Get all movies
- * @param {object} req 
- * @param {object} res 
- */
-const getMovies = (req, res) => {
-    const movies = movieServices.getAllMovies();
-    res.status(200).send(movies);
-}
-
-/**
- * Get id from the path param and fetch the movie by using movie service
- * @param {object} req 
- * @param {object} res 
- */
-const getMovie = (req, res) => {
-    const id = req.params.id;
-    const movies = movieServices.getMovieById(id);
-    movies ? res.status(200).send(movies) : res.status(404).send({ message: 'Movie not found' });
-    res.status(200).send(movies);
-}
-
-/**
- * Check if name and genre are present in the request body and then add the movie
- * @param {object} req 
- * @param {object} res 
- */
-const postMovie = (req, res) => {
-    const { name, genre } = req.body;
-    if (!name || !genre) {
-        res.status(400).send({ message: 'Name and genre are required' });
-    } else {
-        movieServices.addMovie(name, genre);
-        es.status(201).send({ message: 'Movie added successfully' });
+const getMovies = async (req, res) => {
+    try {
+        const movies = await movieServices.getAllMovies();
+        res.status(200).send(movies);
+    } catch (error) {
+        console.error("Error fetching movies:", error);
+        res.status(500).send({ message: "Failed to fetch movies", error: error.message });
     }
-}
+};
 
-module.exports = { getMovies, getMovie, postMovie};
+const getMovie = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const movie = await movieServices.getMovieById(id);
+        movie 
+            ? res.status(200).send(movie)
+            : res.status(404).send({ message: "Movie not found" });
+    } catch (error) {
+        console.error("Error fetching movie:", error);
+        res.status(500).send({ message: "Failed to fetch movie", error: error.message });
+    }
+};
+
+const postMovie = async (req, res) => {
+    try {
+        await movieServices.addMovie(req.body);
+        res.status(200).send({ message: "Movie added successfully" });
+    } catch (error) {
+        console.error("Error adding movie:", error);
+        res.status(500).send({ message: "Failed to add movie", error: error.message });
+    }
+};
+
+const deleteMovie = async (req, res) => {
+    try {
+        const id = req.params.id;
+        await movieServices.deleteMovie(id);
+        res.status(200).send({ message: "Movie deleted successfully" });
+    } catch (error) {
+        console.error("Error deleting movie:", error);
+        res.status(500).send({ message: "Failed to delete movie", error: error.message });
+    }
+};
+
+const putMovie = async (req, res) => {
+    try {
+        const id = req.params.id;
+        await movieServices.updateMovie(id, req.body);
+        res.status(200).send({ message: "Movie updated successfully" });
+    } catch (error) {
+        console.error("Error updating movie:", error);
+        res.status(500).send({ message: "Failed to update movie", error: error.message });
+    }
+};
+
+module.exports = { getMovies, getMovie, postMovie, deleteMovie, putMovie };
